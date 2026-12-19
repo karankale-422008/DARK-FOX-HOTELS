@@ -446,13 +446,13 @@ export function CompanyDashboard({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#20242E] text-[11px] font-semibold uppercase tracking-wider text-[#7C8496]">
-                <th className="py-3 px-4 sm:px-5">Hotel</th>
-                <th className="py-3 px-4">Location</th>
-                <th className="py-3 px-4">Menu Theme</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Total Scans</th>
-                <th className="py-3 px-4 text-right">Today</th>
-                <th className="py-3 px-4 sm:px-5 text-right">Actions</th>
+                <th className="py-3 px-3 sm:px-4">Hotel</th>
+                <th className="py-3 px-3">Location</th>
+                <th className="py-3 px-3">Menu Theme</th>
+                <th className="py-3 px-3">Status</th>
+                <th className="py-3 px-3 text-right">Total Scans</th>
+                <th className="py-3 px-3 text-right">Today</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1E222B]">
@@ -463,35 +463,35 @@ export function CompanyDashboard({
                     key={hotel.id}
                     className="hover:bg-[#171A22] transition"
                   >
-                    <td className="py-3.5 px-4 sm:px-5">
-                      <div className="flex items-center gap-3">
+                    <td className="py-3 px-3 sm:px-4">
+                      <div className="flex items-center gap-2.5">
                         <div
-                          className="w-9 h-9 rounded-lg flex items-center justify-center font-modern text-xs font-bold text-white border border-white/10 shrink-0"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center font-modern text-xs font-bold text-white border border-white/10 shrink-0"
                           style={{ background: hotel.coverGradient }}
                         >
                           {hotel.logoInitials}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-white truncate">
+                          <div className="text-sm font-semibold text-white truncate max-w-[165px]">
                             {hotel.name}
                           </div>
                           <div className="text-[11px] text-[#848C9E] truncate">
-                            {hotel.menu.length} menu items · {hotel.tableCount} tables
+                            {hotel.menu.length} items · {hotel.tableCount} tables
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4">
-                      <div className="text-xs font-medium text-[#E4E7EE] flex items-center gap-1">
+                    <td className="py-3 px-3">
+                      <div className="text-xs font-medium text-[#E4E7EE] flex items-center gap-1 whitespace-nowrap">
                         <MapPin className="w-3 h-3 text-[#E07A3D] shrink-0" />
                         {hotel.city}, {hotel.state}
                       </div>
-                      <div className="text-[11px] text-[#788092] truncate max-w-[200px]">
+                      <div className="text-[11px] text-[#788092] truncate max-w-[140px]">
                         {hotel.address}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#0F1116] border border-[#272C39] text-[#CDD3DF] whitespace-nowrap">
+                    <td className="py-3 px-3">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#0F1116] border border-[#272C39] text-[#CDD3DF] whitespace-nowrap">
                         <span
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: hotel.accentColor || theme.defaultAccent }}
@@ -499,9 +499,9 @@ export function CompanyDashboard({
                         {theme.name}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full capitalize ${
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full capitalize ${
                           hotel.status === 'active'
                             ? 'bg-[#2EC27E]/12 text-[#2EC27E]'
                             : 'bg-[#F59E0B]/15 text-[#FBBF24]'
@@ -515,13 +515,13 @@ export function CompanyDashboard({
                         {hotel.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-right font-modern text-sm font-bold text-white tabular-nums">
+                    <td className="py-3 px-3 text-right font-modern text-sm font-bold text-white tabular-nums whitespace-nowrap">
                       {hotel.totalScans.toLocaleString()}
                     </td>
-                    <td className="py-3.5 px-4 text-right text-xs font-semibold text-[#E07A3D] tabular-nums">
+                    <td className="py-3 px-3 text-right text-xs font-semibold text-[#E07A3D] tabular-nums whitespace-nowrap">
                       +{hotel.todayScans.toLocaleString()}
                     </td>
-                    <td className="py-3.5 px-4 sm:px-5 text-right">
+                    <td className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => onOpenHotelDashboard(hotel.id)}

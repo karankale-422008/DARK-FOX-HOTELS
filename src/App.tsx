@@ -8,7 +8,7 @@ import { UserMenuDashboard } from './dashboards/UserMenuDashboard';
 import type { DashboardView } from './types';
 
 function DarkFoxShell() {
-  const { hotels, setActiveHotelId, recordScan, resetDemoData } = useDarkFox();
+  const { hotels, activeHotel, setActiveHotelId, recordScan, resetDemoData } = useDarkFox();
   const [view, setView] = useState<DashboardView>('company');
   const [justScanned, setJustScanned] = useState(false);
 
@@ -63,6 +63,7 @@ function DarkFoxShell() {
     setView(next);
     if (next === 'company') window.history.replaceState(null, '', '#company');
     if (next === 'hotel') window.history.replaceState(null, '', '#hotel');
+    if (next === 'user') window.history.replaceState(null, '', `#menu/${activeHotel.slug}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

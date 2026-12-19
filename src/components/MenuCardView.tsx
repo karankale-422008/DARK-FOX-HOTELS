@@ -447,14 +447,14 @@ export function MenuCardView({
       {/* Controls: Search + Dietary + Categories */}
       <div className={`px-4 pt-3.5 pb-2 space-y-2.5 sticky top-0 z-20 ${theme.bgClass}/95 backdrop-blur-md border-b ${theme.borderClass}`}>
         {!isPreview && (
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className={`relative flex-1 rounded-xl border ${theme.surfaceClass} ${theme.borderClass}`}>
+          <div className="flex flex-col gap-2">
+            <div className={`relative w-full rounded-xl border ${theme.surfaceClass} ${theme.borderClass}`}>
               <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${theme.textSecondary}`} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search dishes, ingredients, drinks..."
+                placeholder="Search dishes, drinks, ingredients..."
                 className={`w-full bg-transparent pl-9 pr-3 py-2 text-xs sm:text-sm outline-none ${theme.textPrimary}`}
               />
             </div>
