@@ -14,12 +14,13 @@ import {
   Phone,
 } from 'lucide-react';
 import { MENU_THEME_MAP } from '../data/themes';
-import type { DietaryType, Hotel, MenuItem } from '../types';
+import type { DietaryType, GuestOrderItem, Hotel, MenuItem } from '../types';
 
 interface MenuCardViewProps {
   hotel: Hotel;
   isPreview?: boolean;
   tableLabel?: string;
+  onSubmitOrder?: (payload: { items: GuestOrderItem[]; total: number }) => Promise<void> | void;
 }
 
 function DietaryMark({ dietary }: { dietary: DietaryType }) {
@@ -50,6 +51,7 @@ export function MenuCardView({
   hotel,
   isPreview = false,
   tableLabel = 'Table 14',
+  onSubmitOrder,
 }: MenuCardViewProps) {
   const theme = MENU_THEME_MAP[hotel.themeId] ?? MENU_THEME_MAP['obsidian-noir'];
   const accent = hotel.accentColor || theme.defaultAccent;
@@ -754,7 +756,17 @@ export function MenuCardView({
                   </span>
                 </div>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
+                    if (onSubmitOrder) {
+                      const items: GuestOrderItem[] = Object.entries(bag)
+                        .map(([id, qty]) => {
+                          const found = hotel.menu.find((m) => m.id === id);
+                          if (!found) return null;
+                          return { itemId: id, name: found.name, price: found.price, qty };
+                        })
+                        .filter((x): x is GuestOrderItem => Boolean(x));
+                      await onSubmitOrder({ items, total: bagTotal });
+                    }
                     setOrderSent(true);
                     setBag({});
                   }}

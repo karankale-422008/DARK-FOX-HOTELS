@@ -122,11 +122,11 @@ export function CompanyDashboard({
     onOpenHotelDashboard(hotel.id);
   };
 
-  const handleAddHotelSubmit = (e: React.FormEvent) => {
+  const handleAddHotelSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
     const preset = CITY_PRESETS[form.city] ?? CITY_PRESETS.Mumbai;
-    const created = addHotel({
+    const created = await addHotel({
       name: form.name.trim(),
       tagline: form.tagline.trim() || 'Boutique Kitchen & Dining',
       description: `Partner hospitality venue in ${form.city} powered by Dark Fox QR Menus.`,

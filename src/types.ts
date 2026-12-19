@@ -38,6 +38,42 @@ export interface RecentScanEvent {
   tableNumber: string;
   device: 'iOS Safari' | 'Android Chrome' | 'QR Camera';
   timestamp: string;
+  createdAt?: string;
+}
+
+export interface GuestOrderItem {
+  itemId: string;
+  name: string;
+  price: number;
+  qty: number;
+}
+
+export interface GuestOrder {
+  id: string;
+  hotelId: string;
+  hotelName: string;
+  tableNumber: string;
+  items: GuestOrderItem[];
+  total: number;
+  status: 'new' | 'preparing' | 'served';
+  createdAt: string;
+}
+
+export interface ApiEventMessage {
+  type:
+    | 'connected'
+    | 'hotels:created'
+    | 'hotel:updated'
+    | 'menu:updated'
+    | 'scan:recorded'
+    | 'order:created'
+    | 'db:reset';
+  hotelId?: string;
+  hotelName?: string;
+  tableNumber?: string;
+  totalScans?: number;
+  total?: number;
+  timestamp: string;
 }
 
 export interface Hotel {

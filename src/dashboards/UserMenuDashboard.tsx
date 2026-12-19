@@ -3,6 +3,7 @@ import { QrCode, Smartphone, Maximize2, CheckCircle2, Palette, SlidersHorizontal
 import { useDarkFox } from '../data/store';
 import { MENU_THEME_MAP } from '../data/themes';
 import { MenuCardView } from '../components/MenuCardView';
+import type { GuestOrderItem } from '../types';
 
 interface UserMenuDashboardProps {
   justScanned?: boolean;
@@ -13,20 +14,54 @@ export function UserMenuDashboard({
   justScanned = false,
   onEditHotelStyle,
 }: UserMenuDashboardProps) {
-  const { hotels, activeHotel, setActiveHotelId, recordScan } = useDarkFox();
+  const { hotels, activeHotel, setActiveHotelId, recordScan, submitOrder } = useDarkFox();
   const [viewMode, setViewMode] = useState<'phone' | 'full'>('phone');
   const [scanFlash, setScanFlash] = useState<boolean>(justScanned);
-  const [tableNumber, setTableNumber] = useState('Table 14');
+  const [orderNotice, setOrderNotice] = useState<string | null>(null);
+  const [tableNumber, setTableNumber] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const qTable = new URLSearchParams(window.location.search).get('table');
+      if (qTable) return qTable;
+    }
+    return 'Table 14';
+  });
+
+  if (!activeHotel) {
+    return (
+      <div className="py-16 text-center text-sm text-[#8F96A6]">
+        No hotel menu found.
+      </div>
+    );
+  }
 
   const theme = MENU_THEME_MAP[activeHotel.themeId];
 
-  const handleSimulateScan = (hotelId: string) => {
+  const handleSimulateScan = async (hotelId: string) => {
     setActiveHotelId(hotelId);
+    const target = hotels.find((h) => h.id === hotelId);
     const randomTable = `Table ${String(Math.floor(Math.random() * 20) + 1).padStart(2, '0')}`;
     setTableNumber(randomTable);
-    recordScan(hotelId, randomTable);
+    if (target) {
+      window.history.replaceState(
+        null,
+        '',
+        `/menu.html?slug=${encodeURIComponent(target.slug)}&table=${encodeURIComponent(randomTable)}`
+      );
+    }
+    await recordScan(hotelId, randomTable);
     setScanFlash(true);
     window.setTimeout(() => setScanFlash(false), 2600);
+  };
+
+  const handleSubmitOrder = async (payload: { items: GuestOrderItem[]; total: number }) => {
+    await submitOrder({
+      hotelId: activeHotel.id,
+      tableNumber,
+      items: payload.items,
+      total: payload.total,
+    });
+    setOrderNotice(`Order sent to ${activeHotel.name} via POST /api/orders`);
+    window.setTimeout(() => setOrderNotice(null), 3200);
   };
 
   return (
@@ -46,15 +81,20 @@ export function UserMenuDashboard({
                 <Palette className="w-3 h-3 text-[#E07A3D]" />
                 {theme.name}
               </span>
-              {scanFlash && (
+              {(scanFlash || justScanned) && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#2EC27E]/15 border border-[#2EC27E]/40 px-2.5 py-0.5 text-[10px] font-semibold text-[#5EE4A4]">
                   <CheckCircle2 className="w-3 h-3" />
-                  QR Scan Recorded
+                  Scan Logged (POST /api/scans)
+                </span>
+              )}
+              {orderNotice && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/40 px-2.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
+                  {orderNotice}
                 </span>
               )}
             </div>
             <p className="text-xs text-[#8F96A6] mt-0.5">
-              This is exactly what guests see after scanning {activeHotel.name}&apos;s QR code.
+              Dedicated page <code className="text-[#F2995A]">/menu.html</code> — synced live with {activeHotel.name}&apos;s hotel dashboard.
             </p>
           </div>
         </div>
@@ -62,7 +102,7 @@ export function UserMenuDashboard({
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={activeHotel.id}
-            onChange={(e) => handleSimulateScan(e.target.value)}
+            onChange={(e) => void handleSimulateScan(e.target.value)}
             aria-label="Simulate scanning hotel QR code"
             className="rounded-xl bg-[#0D0F14] border border-[#282D3A] px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-[#E07A3D] cursor-pointer"
           >
@@ -74,7 +114,7 @@ export function UserMenuDashboard({
           </select>
 
           <button
-            onClick={() => handleSimulateScan(activeHotel.id)}
+            onClick={() => void handleSimulateScan(activeHotel.id)}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#E07A3D] hover:bg-[#F08C4E] text-[#0B0C0F] font-semibold text-xs px-3.5 py-2 transition cursor-pointer"
           >
             <QrCode className="w-3.5 h-3.5" />
@@ -120,7 +160,11 @@ export function UserMenuDashboard({
               <div className="w-10 h-1 rounded-full bg-[#2C3240]" />
             </div>
             <div className="rounded-[34px] overflow-hidden max-h-[760px] overflow-y-auto border border-white/10">
-              <MenuCardView hotel={activeHotel} tableLabel={tableNumber} />
+              <MenuCardView
+                hotel={activeHotel}
+                tableLabel={tableNumber}
+                onSubmitOrder={handleSubmitOrder}
+              />
             </div>
           </div>
           <p className="text-[11px] text-[#7D8597] mt-3">
@@ -133,7 +177,11 @@ export function UserMenuDashboard({
         </div>
       ) : (
         <div className="rounded-3xl overflow-hidden border border-[#252A36] shadow-2xl max-w-4xl mx-auto">
-          <MenuCardView hotel={activeHotel} tableLabel={tableNumber} />
+          <MenuCardView
+            hotel={activeHotel}
+            tableLabel={tableNumber}
+            onSubmitOrder={handleSubmitOrder}
+          />
         </div>
       )}
     </div>

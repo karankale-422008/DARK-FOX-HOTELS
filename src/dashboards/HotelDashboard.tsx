@@ -32,7 +32,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useDarkFox } from '../data/store';
 import { ACCENT_SWATCHES, MENU_LAYOUTS, MENU_THEMES } from '../data/themes';
 import { MenuCardView } from '../components/MenuCardView';
-import type { DietaryType, MenuItem } from '../types';
+import type { DietaryType, Hotel, MenuItem } from '../types';
 
 interface HotelDashboardProps {
   onOpenUserMenu: (hotelId: string) => void;
@@ -41,9 +41,33 @@ interface HotelDashboardProps {
 type HotelTab = 'scans' | 'menu' | 'style' | 'profile';
 
 export function HotelDashboard({ onOpenUserMenu }: HotelDashboardProps) {
+  const { activeHotel } = useDarkFox();
+  if (!activeHotel) {
+    return (
+      <div className="py-16 text-center text-sm text-[#8F96A6]">
+        No hotel selected yet.
+      </div>
+    );
+  }
+  return (
+    <HotelDashboardInner
+      key={activeHotel.id}
+      activeHotel={activeHotel}
+      onOpenUserMenu={onOpenUserMenu}
+    />
+  );
+}
+
+function HotelDashboardInner({
+  activeHotel,
+  onOpenUserMenu,
+}: {
+  activeHotel: Hotel;
+  onOpenUserMenu: (hotelId: string) => void;
+}) {
   const {
     hotels,
-    activeHotel,
+    orders,
     setActiveHotelId,
     updateHotelProfile,
     updateHotelAppearance,
@@ -54,6 +78,8 @@ export function HotelDashboard({ onOpenUserMenu }: HotelDashboardProps) {
     addCategory,
     recordScan,
   } = useDarkFox();
+
+  const hotelOrders = orders.filter((o) => o.hotelId === activeHotel.id);
 
   const [tab, setTab] = useState<HotelTab>('scans');
   const [menuCategoryFilter, setMenuCategoryFilter] = useState<string>('All');
@@ -120,8 +146,8 @@ export function HotelDashboard({ onOpenUserMenu }: HotelDashboardProps) {
 
   const qrUrl = useMemo(() => {
     const origin =
-      typeof window !== 'undefined' ? window.location.origin + window.location.pathname : 'https://darkfox.app/';
-    return `${origin}#menu/${activeHotel.slug}`;
+      typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+    return `${origin}/menu.html?slug=${encodeURIComponent(activeHotel.slug)}`;
   }, [activeHotel.slug]);
 
   const filteredMenu = useMemo(() => {
@@ -418,6 +444,54 @@ export function HotelDashboard({ onOpenUserMenu }: HotelDashboardProps) {
                 </ResponsiveContainer>
               </div>
             </div>
+            {/* Live Guest Orders received via POST /api/orders from /menu.html */}
+            <div className="rounded-2xl bg-[#13151A] border border-[#232732] p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="font-modern text-sm sm:text-base font-semibold text-white">
+                    Live Guest Tray Orders (via Internal API)
+                  </h3>
+                  <p className="text-[11px] text-[#8F96A6]">
+                    Orders submitted on <code>/menu.html</code> arrive here instantly via{' '}
+                    <code>POST /api/orders</code>.
+                  </p>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E07A3D]/15 text-[#F2995A] tabular-nums">
+                  {hotelOrders.length}
+                </span>
+              </div>
+
+              {hotelOrders.length === 0 ? (
+                <div className="text-xs text-[#7D8597] py-4 text-center rounded-xl bg-[#0F1116] border border-[#222631]">
+                  No orders yet. Open the Guest Menu, add items to the tray, and send to server to see live cross-page sync.
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {hotelOrders.slice(0, 5).map((order) => (
+                    <div
+                      key={order.id}
+                      className="rounded-xl bg-[#0F1116] border border-[#232732] p-3 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white">
+                          {order.tableNumber} ·{' '}
+                          <span className="text-[#8F96A6] font-normal">
+                            {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-[#7C8496] mt-0.5">
+                          {new Date(order.createdAt).toLocaleTimeString()}
+                        </div>
+                      </div>
+                      <span className="font-modern text-sm font-bold text-[#E07A3D] shrink-0 tabular-nums">
+                        {activeHotel.currency}
+                        {order.total.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right: Live Printable QR Card */}
@@ -453,7 +527,7 @@ export function HotelDashboard({ onOpenUserMenu }: HotelDashboardProps) {
 
             <div className="w-full space-y-2">
               <div className="rounded-xl bg-[#0D0F14] border border-[#242834] px-3 py-2 text-[11px] text-[#9BA3B4] truncate font-mono">
-                #menu/{activeHotel.slug}
+                /menu.html?slug={activeHotel.slug}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
